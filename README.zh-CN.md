@@ -7,7 +7,7 @@
 ## 当前状态
 
 - 已通过自举 Lin 编译器（`compiler/`）、`core/` 与 `std/` 全部 **161 / 161（100%）** 个真实 `.lin` 源码文件的零错误解析验证。
-- 完整覆盖 Lin 0.14.0 语法：泛型（`[T]`、`Array[U8, 8]`）、`where` 约束（`&`）、`?T` / `T ! E`、`match` / `select`、`if let` / `for let` / `for k, v in`、`.{ ... }` 匿名结构体、`.(...)` 元组解构、箭头与尾随闭包、字符串插值（`"${expr}"`）、原始与字节字面量、`@Attr` / `@file:Attr`、`unsafe`、`fixed`、`defer`、`spawn` 与内联 `asm { ... }`。
+- 完整覆盖 Lin 0.16+ 语法：泛型（`[T]`、`Array[U8, 8]`）、`where` 约束（`&`）、`?T` / `T ! E`、`match` / `select`、`if let` / `for let` / `for k, v in`、`.{ ... }` 匿名结构体、`.(...)` 元组解构、箭头与尾随闭包、字符串插值（`"${expr}"`）、原始与字节字面量、`@Attr` / `@file:Attr`、`unsafe`、`fixed`、`defer`、`spawn` 与内联 `asm { ... }`。
 
 ## 本地开发
 
