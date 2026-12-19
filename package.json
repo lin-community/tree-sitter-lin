@@ -1,0 +1,39 @@
+{
+  "name": "tree-sitter-lin",
+  "version": "0.1.0",
+  "description": "Tree-sitter grammar for the Lin programming language",
+  "keywords": [
+    "incremental",
+    "parsing",
+    "tree-sitter",
+    "lin",
+    "lin-lang"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lin-community/tree-sitter-lin.git"
+  },
+  "license": "Apache-2.0",
+  "author": {
+    "name": "MoGu",
+    "email": "mogud@qq.com"
+  },
+  "scripts": {
+    "generate": "tree-sitter generate",
+    "test": "tree-sitter test"
+  },
+  "devDependencies": {
+    "tree-sitter-cli": "^0.26.0"
+  },
+  "tree-sitter": [
+    {
+      "scope": "source.lin",
+      "file-types": [
+        "lin"
+      ],
+      "highlights": "queries/highlights.scm",
+      "tags": "queries/tags.scm",
+      "locals": "queries/locals.scm"
+    }
+  ]
+}

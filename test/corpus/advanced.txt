@@ -1,0 +1,119 @@
+==================
+Lambdas, Tuples, Anonymous Structs & Variadics
+==================
+
+pub fun Sort[S, T](var seq: S) where S: MutSeq[T], T: Ord & Eq {
+	SortBy[S, T](var seq, (a: T, b: T) => a.Cmp(b))
+	let .(x, _) = Pair()
+	let opts = .{ read: true, count: 8 }
+	b.Iter { =>
+		let s = "$"
+		panic "done"
+	}
+}
+
+pub fun Log(fmt: String, args: ...String)
+
+---
+
+(source_file
+  (function_declaration
+    (visibility)
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier
+          (identifier)))
+      (type_parameter
+        (type_identifier
+          (identifier))))
+    (parameter_list
+      (parameter
+        (identifier)
+        (type_identifier
+          (identifier))))
+    (where_clause
+      (where_bound
+        (type_identifier
+          (identifier))
+        (trait_ref
+          (type_identifier
+            (identifier))
+          (type_arguments
+            (type_identifier
+              (identifier)))))
+      (where_bound
+        (type_identifier
+          (identifier))
+        (trait_ref
+          (type_identifier
+            (identifier)))
+        (trait_ref
+          (type_identifier
+            (identifier)))))
+    (block
+      (expression_statement
+        (call_expression
+          (generic_type
+            (type_identifier
+              (identifier))
+            (type_arguments
+              (type_identifier
+                (identifier))
+              (type_identifier
+                (identifier))))
+          (identifier)
+          (arrow_lambda_expression
+            (lambda_parameter
+              (identifier)
+              (type_identifier
+                (identifier)))
+            (lambda_parameter
+              (identifier)
+              (type_identifier
+                (identifier)))
+            (call_expression
+              (field_expression
+                (identifier)
+                (identifier))
+              (identifier)))))
+      (let_statement
+        (tuple_pattern
+          (identifier))
+        (call_expression
+          (identifier)))
+      (let_statement
+        (identifier)
+        (anonymous_struct_literal
+          (field_initializer
+            (identifier)
+            (boolean_literal))
+          (field_initializer
+            (identifier)
+            (integer_literal))))
+      (expression_statement
+        (field_expression
+          (identifier)
+          (identifier)))
+      (expression_statement
+        (lambda_expression
+          (let_statement
+            (identifier)
+            (string_literal
+              (string_content)))
+          (expression_statement
+            (panic_expression
+              (string_literal
+                (string_content))))))))
+  (function_declaration
+    (visibility)
+    (identifier)
+    (parameter_list
+      (parameter
+        (identifier)
+        (type_identifier
+          (identifier)))
+      (parameter
+        (identifier)
+        (type_identifier
+          (identifier))))))

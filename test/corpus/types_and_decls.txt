@@ -1,0 +1,112 @@
+==================
+Structs, Enums, Traits & Def
+==================
+
+@Serialize
+pub struct Point[T] {
+	pub x: T
+	pub y: T
+}
+
+pub enum Option[T] {
+	Some(T)
+	None
+}
+
+pub trait Display {
+	fun Format(self) -> String;
+}
+
+def[T] Point[T]: Display where T: Display {
+	pub fun Format(self) -> String {
+		"Point"
+	}
+}
+
+---
+
+(source_file
+  (struct_declaration
+    (attribute_list
+      (attribute
+        (attribute_path
+          (identifier))))
+    (visibility)
+    (type_identifier
+      (identifier))
+    (type_parameters
+      (type_parameter
+        (type_identifier
+          (identifier))))
+    (struct_body
+      (struct_field
+        (visibility)
+        (identifier)
+        (type_identifier
+          (identifier)))
+      (struct_field
+        (visibility)
+        (identifier)
+        (type_identifier
+          (identifier)))))
+  (enum_declaration
+    (visibility)
+    (type_identifier
+      (identifier))
+    (type_parameters
+      (type_parameter
+        (type_identifier
+          (identifier))))
+    (enum_body
+      (enum_variant
+        (type_identifier
+          (identifier))
+        (type_identifier
+          (identifier)))
+      (enum_variant
+        (type_identifier
+          (identifier)))))
+  (trait_declaration
+    (visibility)
+    (type_identifier
+      (identifier))
+    (trait_body
+      (function_declaration
+        (identifier)
+        (parameter_list
+          (self_parameter))
+        (type_identifier
+          (identifier)))))
+  (def_declaration
+    (type_parameters
+      (type_parameter
+        (type_identifier
+          (identifier))))
+    (type_identifier
+      (identifier))
+    (type_arguments
+      (type_identifier
+        (identifier)))
+    (super_traits
+      (trait_ref
+        (type_identifier
+          (identifier))))
+    (where_clause
+      (where_bound
+        (type_identifier
+          (identifier))
+        (trait_ref
+          (type_identifier
+            (identifier)))))
+    (def_body
+      (function_declaration
+        (visibility)
+        (identifier)
+        (parameter_list
+          (self_parameter))
+        (type_identifier
+          (identifier))
+        (block
+          (expression_statement
+            (string_literal
+              (string_content))))))))

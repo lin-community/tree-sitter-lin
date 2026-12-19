@@ -1,0 +1,79 @@
+==================
+Hello World & Interpolation
+==================
+
+pub fun Main() -> I64 {
+	let name = "Lin"
+	Println("Hello, ${name}!")
+	0
+}
+
+---
+
+(source_file
+  (function_declaration
+    (visibility)
+    (identifier)
+    (parameter_list)
+    (type_identifier
+      (identifier))
+    (block
+      (let_statement
+        (identifier)
+        (string_literal
+          (string_content)))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (string_literal
+            (string_content)
+            (string_interpolation
+              (identifier))
+            (string_content))))
+      (expression_statement
+        (integer_literal)))))
+
+==================
+Imports & Visibility
+==================
+
+import std.http
+import std.fs as fs
+import std.sync { Mutex, Channel as Chan }
+
+internal const MAX_SIZE: I64 = 1024
+pub let GLOBAL_NAME = "lin"
+
+---
+
+(source_file
+  (import_declaration
+    (import_path
+      (identifier)
+      (identifier)))
+  (import_declaration
+    (import_path
+      (identifier)
+      (identifier))
+    (identifier))
+  (import_declaration
+    (import_path
+      (identifier)
+      (identifier))
+    (import_list
+      (import_item
+        (identifier))
+      (import_item
+        (identifier)
+        (identifier))))
+  (const_declaration
+    (visibility)
+    (identifier)
+    (type_identifier
+      (identifier))
+    (integer_literal))
+  (global_var_declaration
+    (visibility)
+    (identifier)
+    (string_literal
+      (string_content))))

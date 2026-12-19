@@ -1,0 +1,95 @@
+==================
+Control Flow, Match, Concurrency & Unsafe
+==================
+
+@file:NoGC
+
+fun Demo(x: ?I64) -> I64 ! String {
+	defer Cleanup()
+	let v = x ?? 0
+	match v {
+		0 => return .Ok(0)
+		n if n > 10 => return .Ok(n)
+		_ => return .Err("bad")
+	}
+}
+
+fun LowLevel(p: *U8) {
+	unsafe {
+		fixed {
+			_ = *p
+		}
+	}
+}
+
+---
+
+(source_file
+  (file_attribute
+    (attribute_path
+      (identifier)))
+  (function_declaration
+    (identifier)
+    (parameter_list
+      (parameter
+        (identifier)
+        (optional_type
+          (type_identifier
+            (identifier)))))
+    (result_type
+      (type_identifier
+        (identifier))
+      (type_identifier
+        (identifier)))
+    (block
+      (defer_statement
+        (call_expression
+          (identifier)))
+      (let_statement
+        (identifier)
+        (binary_expression
+          (identifier)
+          (integer_literal)))
+      (expression_statement
+        (match_expression
+          (identifier)
+          (match_arm
+            (integer_literal)
+            (return_statement
+              (enum_shorthand
+                (identifier)
+                (integer_literal))))
+          (match_arm
+            (identifier)
+            (binary_expression
+              (identifier)
+              (integer_literal))
+            (return_statement
+              (enum_shorthand
+                (identifier)
+                (identifier))))
+          (match_arm
+            (return_statement
+              (enum_shorthand
+                (identifier)
+                (string_literal
+                  (string_content)))))))))
+  (function_declaration
+    (identifier)
+    (parameter_list
+      (parameter
+        (identifier)
+        (pointer_type
+          (type_identifier
+            (identifier)))))
+    (block
+      (expression_statement
+        (unsafe_expression
+          (block
+            (expression_statement
+              (fixed_expression
+                (block
+                  (expression_statement
+                    (assignment_expression
+                      (unary_expression
+                        (identifier)))))))))))))
