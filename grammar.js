@@ -909,7 +909,7 @@ module.exports = grammar({
       '"',
     ),
 
-    string_content: _ => token.immediate(/[^"\\$\n]+|\$/),
+    string_content: _ => token.immediate(prec(1, /[^"\\$\n]+|\$/)),
 
     escape_sequence: _ => token.immediate(
       /\\([nrt\\"'$0]|x[0-9a-fA-F]{2}|u\{[0-9a-fA-F]{1,6}\})/,
