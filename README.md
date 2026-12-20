@@ -6,15 +6,18 @@ English | [简体中文](README.zh-CN.md)
 
 ## Status
 
-- Verified against **100% (161 / 161)** of the self-hosted Lin compiler (`compiler/`), `core/`, and `std/` `.lin` source files with zero parse errors.
+- Verified against **100% (167 / 167)** of the self-hosted Lin compiler (`compiler/`), `core/`, and `std/` `.lin` source files with zero `ERROR`/`MISSING` nodes (snapshot of the current `lin/` checkout).
+- Regression corpus covers comment-like tokens (`//`, `/*`, `///`) inside normal, interpolated, byte, and multiline strings, plus real comments outside strings.
 - Supports Lin 0.16+ syntax: generics (`[T]`, `Array[U8, 8]`), `where` bounds (`&`), `?T` / `T ! E`, `match` / `select`, `if let` / `for let` / `for k, v in`, `.{ ... }` anonymous structs, `.(...)` tuple destructuring, arrow & trailing lambdas, string interpolation (`"${expr}"`), raw & byte literals, `@Attr` / `@file:Attr`, `unsafe`, `fixed`, `defer`, `spawn`, and inline `asm { ... }`.
 
 ## Development
 
 ```bash
-npm install
+npm ci
 npx tree-sitter generate
 npx tree-sitter test
+# Validate against a local lin/ checkout (compiler, core, std):
+npm run check:lin-corpus -- ../lin
 ```
 
 ## Editor Integration
