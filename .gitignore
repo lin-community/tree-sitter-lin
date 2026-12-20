@@ -5,3 +5,4 @@ target/
 *.dll
 *.so
 *.dylib
+.lin-upstream/
