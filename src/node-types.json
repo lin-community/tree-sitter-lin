@@ -13012,7 +13012,7 @@
     "fields": {
       "variant": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "identifier",
@@ -13079,10 +13079,6 @@
         },
         {
           "type": "tuple_pattern",
-          "named": true
-        },
-        {
-          "type": "type_identifier",
           "named": true
         },
         {

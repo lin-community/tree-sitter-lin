@@ -143,7 +143,7 @@ module.exports = grammar({
 
     import_list: $ => seq(
       "{",
-      optional(sepTrailing($.import_item, choice(",", ";"))),
+      repeat(seq($.import_item, optional(choice(",", ";")))),
       "}",
     ),
 
@@ -638,14 +638,20 @@ module.exports = grammar({
       "}",
     ),
 
-    select_arm: $ => seq(
-      choice(
-        "_",
-        seq("let", $.identifier, "=", $._expression),
-        $._expression,
+    select_arm: $ => choice(
+      seq(
+        choice(
+          "_",
+          seq("let", $.identifier, "=", $._expression),
+          $._expression,
+        ),
+        "=>",
+        choice($.return_statement, $.break_statement, $.continue_statement, $._expression),
       ),
-      "=>",
-      choice($.return_statement, $.break_statement, $.continue_statement, $._expression),
+      seq(
+        seq("let", $.identifier, "=", $._expression),
+        $.block,
+      ),
     ),
 
     unsafe_expression: $ => prec.right(PREC.UNARY, seq("unsafe", $._expression)),
@@ -842,14 +848,19 @@ module.exports = grammar({
       choice($.integer_literal, $.char_literal, $.byte_literal),
     )),
 
-    variant_pattern: $ => seq(
-      optional($._type_name),
-      ".",
-      field("variant", $.identifier),
-      optional(choice(
-        seq("(", optional(sepTrailing($._pattern, ",")), ")"),
-        seq("{", optional(sepTrailing($.field_pattern, choice(",", ";"))), "}"),
-      )),
+    variant_pattern: $ => choice(
+      seq(
+        ".",
+        field("variant", $.identifier),
+        optional(choice(
+          seq("(", optional(sepTrailing($._pattern, ",")), ")"),
+          seq("{", optional(sepTrailing($.field_pattern, choice(",", ";"))), "}"),
+        )),
+      ),
+      seq(
+        $.scoped_type_identifier,
+        optional(seq("(", optional(sepTrailing($._pattern, ",")), ")")),
+      ),
     ),
 
     struct_pattern: $ => seq(
@@ -949,15 +960,19 @@ module.exports = grammar({
     )),
 
     raw_string_literal: _ => token(choice(
+      rawStringRule("", 4, true),
       rawStringRule("", 3, true),
       rawStringRule("", 2, true),
       rawStringRule("", 1, true),
+      rawStringRule("b", 4, true),
       rawStringRule("b", 3, true),
       rawStringRule("b", 2, true),
       rawStringRule("b", 1, true),
+      rawStringRule("", 4, false),
       rawStringRule("", 3, false),
       rawStringRule("", 2, false),
       rawStringRule("", 1, false),
+      rawStringRule("b", 4, false),
       rawStringRule("b", 3, false),
       rawStringRule("b", 2, false),
       rawStringRule("b", 1, false),
@@ -997,10 +1012,8 @@ function rawStringRule(prefix, hashes, multiline) {
     if (hashes === 1) {
       return new RegExp(`${open}([^"]|"+[^"#])*"+#`);
     }
-    if (hashes === 2) {
-      return new RegExp(`${open}([^"]|"+(#"+)*(#?[^"#]))*"+(#"+)*##`);
-    }
-    return new RegExp(`${open}([^"]|"+((#|##)"+)*((#|##)?[^"#]))*"+((#|##)"+)*###`);
+    const less = Array.from({ length: hashes - 1 }, (_, i) => "#".repeat(i + 1)).join("|");
+    return new RegExp(`${open}([^"]|"+((${less})"+)*((${less})?[^"#]))*"+((${less})"+)*${h}`);
   }
   const open = `${prefix}${h}"""`;
   const mid = [

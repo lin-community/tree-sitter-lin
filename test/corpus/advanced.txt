@@ -344,3 +344,97 @@ pub fun Demo021(a: I64, args: List[String], items: List[I64]) -> I64 {
             (identifier)
             (identifier))
           (identifier))))))
+
+================================================================================
+4-hash raw strings and qualified enum variant patterns (Lin 0.22.0-dev)
+================================================================================
+
+fun Check() {
+  let d = ####"let c = ###"say "##hi""###"####
+  let ok = match x {
+    .Ok(SerdeOuter.Wrap(.Idle)) => true
+    SerdeOuter.Idle => false
+    _ => false
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (let_statement
+        (identifier)
+        (raw_string_literal))
+      (let_statement
+        (identifier)
+        (match_expression
+          (identifier)
+          (match_arm
+            (variant_pattern
+              (identifier)
+              (variant_pattern
+                (scoped_type_identifier
+                  (identifier)
+                  (identifier))
+                (variant_pattern
+                  (identifier))))
+            (boolean_literal))
+          (match_arm
+            (variant_pattern
+              (scoped_type_identifier
+                (identifier)
+                (identifier)))
+            (boolean_literal))
+          (match_arm
+            (boolean_literal)))))))
+
+================================================================================
+Newline-separated imports and block-style select arms (Lin 0.22.0-dev)
+================================================================================
+
+import core.ffi {
+  CChar
+  CInt
+}
+
+fun Poll() {
+  select {
+    let v = <-chA {
+      use(v)
+    }
+    _ => {}
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (import_declaration
+    (import_path
+      (identifier)
+      (identifier))
+    (import_list
+      (import_item
+        (identifier))
+      (import_item
+        (identifier))))
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (expression_statement
+        (select_expression
+          (select_arm
+            (identifier)
+            (unary_expression
+              (identifier))
+            (block
+              (expression_statement
+                (call_expression
+                  (identifier)
+                  (identifier)))))
+          (select_arm
+            (block)))))))
