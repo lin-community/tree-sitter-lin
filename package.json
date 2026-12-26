@@ -20,7 +20,8 @@
   },
   "scripts": {
     "generate": "tree-sitter generate",
-    "test": "tree-sitter test"
+    "test": "tree-sitter test",
+    "check:lin-corpus": "node scripts/check-lin-corpus.mjs"
   },
   "devDependencies": {
     "tree-sitter-cli": "^0.26.0"

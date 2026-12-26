@@ -45,7 +45,6 @@ module.exports = grammar({
     [$.lambda_parameter, $.type_identifier],
     [$._binding_pattern, $.type_identifier],
     [$.list_literal, $.list_pattern],
-    [$._expression, $.list_pattern],
     [$.struct_literal, $.struct_pattern],
     [$.struct_literal, $._expression],
     [$.unit_literal, $.tuple_pattern],
@@ -144,7 +143,7 @@ module.exports = grammar({
 
     import_list: $ => seq(
       "{",
-      optional(sepTrailing($.import_item, choice(",", ";"))),
+      repeat(seq($.import_item, optional(choice(",", ";")))),
       "}",
     ),
 
@@ -305,11 +304,13 @@ module.exports = grammar({
 
     parameter_list: $ => seq(
       "(",
-      optional(sepTrailing(choice($.self_parameter, $.parameter), ",")),
+      optional(sepTrailing(choice($.self_parameter, $.parameter, $.variadic_parameter), ",")),
       ")",
     ),
 
     self_parameter: _ => seq(optional("var"), "self"),
+
+    variadic_parameter: _ => "...",
 
     parameter: $ => seq(
       optional("var"),
@@ -330,7 +331,7 @@ module.exports = grammar({
     ),
 
     type_arguments: $ => seq(
-      "[",
+      token.immediate("["),
       sepTrailing(choice($._type, $.integer_literal), ","),
       "]",
     ),
@@ -637,14 +638,20 @@ module.exports = grammar({
       "}",
     ),
 
-    select_arm: $ => seq(
-      choice(
-        "_",
-        seq("let", $.identifier, "=", $._expression),
-        $._expression,
+    select_arm: $ => choice(
+      seq(
+        choice(
+          "_",
+          seq("let", $.identifier, "=", $._expression),
+          $._expression,
+        ),
+        "=>",
+        choice($.return_statement, $.break_statement, $.continue_statement, $._expression),
       ),
-      "=>",
-      choice($.return_statement, $.break_statement, $.continue_statement, $._expression),
+      seq(
+        seq("let", $.identifier, "=", $._expression),
+        $.block,
+      ),
     ),
 
     unsafe_expression: $ => prec.right(PREC.UNARY, seq("unsafe", $._expression)),
@@ -658,24 +665,39 @@ module.exports = grammar({
       $._expression,
     )),
 
-    recover_expression: $ => seq("recover", $.block),
+    recover_expression: $ => prec.right(PREC.UNARY, seq("recover", $._expression)),
 
     asm_expression: $ => seq(
       "asm",
-      optional(seq("(", optional(sepTrailing($._expression, ",")), ")")),
+      optional(seq("(", optional(sepTrailing($.asm_argument, ",")), ")")),
       $.asm_block,
+    ),
+
+    asm_argument: $ => choice(
+      $.string_literal,
+      $.enum_shorthand,
+      seq(choice("var", "out"), $.identifier),
+      $.identifier,
     ),
 
     asm_block: $ => seq(
       "{",
       repeat(choice(
         $.asm_block,
+        $.asm_placeholder,
         $.string_literal,
         $.line_comment,
         $.block_comment,
-        /[^{}"'/]+/,
+        /[^{}"'/$]+/,
         "/",
+        "$",
       )),
+      "}",
+    ),
+
+    asm_placeholder: $ => seq(
+      "${",
+      field("name", $.identifier),
       "}",
     ),
 
@@ -767,13 +789,13 @@ module.exports = grammar({
       field("function", $._expression),
       optional($.type_arguments),
       "(",
-      optional(sepTrailing(choice($.named_argument, seq(optional("var"), $._expression)), ",")),
+      optional(sepTrailing(choice($.named_argument, seq(optional(choice("var", "...")), $._expression)), ",")),
       ")",
     )),
 
     index_expression: $ => prec.left(PREC.POSTFIX, seq(
       field("object", $._expression),
-      choice("[", "?["),
+      choice(token.immediate("["), token.immediate("?[")),
       field("index", $._expression),
       "]",
     )),
@@ -826,14 +848,19 @@ module.exports = grammar({
       choice($.integer_literal, $.char_literal, $.byte_literal),
     )),
 
-    variant_pattern: $ => seq(
-      optional($._type_name),
-      ".",
-      field("variant", $.identifier),
-      optional(choice(
-        seq("(", optional(sepTrailing($._pattern, ",")), ")"),
-        seq("{", optional(sepTrailing($.field_pattern, choice(",", ";"))), "}"),
-      )),
+    variant_pattern: $ => choice(
+      seq(
+        ".",
+        field("variant", $.identifier),
+        optional(choice(
+          seq("(", optional(sepTrailing($._pattern, ",")), ")"),
+          seq("{", optional(sepTrailing($.field_pattern, choice(",", ";"))), "}"),
+        )),
+      ),
+      seq(
+        $.scoped_type_identifier,
+        optional(seq("(", optional(sepTrailing($._pattern, ",")), ")")),
+      ),
     ),
 
     struct_pattern: $ => seq(
@@ -844,7 +871,7 @@ module.exports = grammar({
     ),
 
     field_pattern: $ => choice(
-      "..",
+      "...",
       seq(field("name", $.identifier), ":", field("pattern", $._pattern)),
       field("name", $.identifier),
     ),
@@ -852,13 +879,13 @@ module.exports = grammar({
     tuple_pattern: $ => seq(
       optional("."),
       "(",
-      optional(sepTrailing($._pattern, ",")),
+      optional(sepTrailing(choice("...", $._pattern), ",")),
       ")",
     ),
 
     list_pattern: $ => seq(
       "[",
-      optional(sepTrailing(choice(seq("..", optional($.identifier)), $._pattern), ",")),
+      optional(sepTrailing(choice(seq("...", optional($.identifier)), $._pattern), ",")),
       "]",
     ),
 
@@ -868,17 +895,17 @@ module.exports = grammar({
     boolean_literal: _ => choice("true", "false"),
 
     integer_literal: _ => token(choice(
-      /0[xX][0-9a-fA-F_]+(i8|i16|i32|i64|isize|u8|u16|u32|u64|usize)?/,
-      /0[bB][01_]+(i8|i16|i32|i64|isize|u8|u16|u32|u64|usize)?/,
-      /0[oO][0-7_]+(i8|i16|i32|i64|isize|u8|u16|u32|u64|usize)?/,
-      /[0-9][0-9_]*(i8|i16|i32|i64|isize|u8|u16|u32|u64|usize)?/,
+      /0[xX][0-9a-fA-F_]+(i8|i16|i32|i64|i128|isize|u8|u16|u32|u64|u128|usize)?/,
+      /0[bB][01_]+(i8|i16|i32|i64|i128|isize|u8|u16|u32|u64|u128|usize)?/,
+      /0[oO][0-7_]+(i8|i16|i32|i64|i128|isize|u8|u16|u32|u64|u128|usize)?/,
+      /[0-9][0-9_]*(i8|i16|i32|i64|i128|isize|u8|u16|u32|u64|u128|usize)?/,
     )),
 
     float_literal: _ => token(choice(
-      /0[xX][0-9a-fA-F_]+(\.[0-9a-fA-F_]+)?[pP][+-]?[0-9_]+(f32|f64)?/,
-      /[0-9][0-9_]*\.[0-9][0-9_]*([eE][+-]?[0-9_]+)?(f32|f64)?/,
-      /[0-9][0-9_]*[eE][+-]?[0-9_]+(f32|f64)?/,
-      /[0-9][0-9_]*(f32|f64)/,
+      /0[xX][0-9a-fA-F_]+(\.[0-9a-fA-F_]+)?[pP][+-]?[0-9_]+(f16|f32|f64)?/,
+      /[0-9][0-9_]*\.[0-9][0-9_]*([eE][+-]?[0-9_]+)?(f16|f32|f64)?/,
+      /[0-9][0-9_]*[eE][+-]?[0-9_]+(f16|f32|f64)?/,
+      /[0-9][0-9_]*(f16|f32|f64)/,
     )),
 
     char_literal: _ => token(seq(
@@ -909,7 +936,7 @@ module.exports = grammar({
       '"',
     ),
 
-    string_content: _ => token.immediate(/[^"\\$\n]+|\$/),
+    string_content: _ => token.immediate(prec(1, /[^"\\$\n]+|\$/)),
 
     escape_sequence: _ => token.immediate(
       /\\([nrt\\"'$0]|x[0-9a-fA-F]{2}|u\{[0-9a-fA-F]{1,6}\})/,
@@ -933,9 +960,22 @@ module.exports = grammar({
     )),
 
     raw_string_literal: _ => token(choice(
-      seq('#"""', repeat(choice(/[^"]/, /"[^"]/, /""[^"]/, /"""[^#]/)), '"""#'),
-      seq('#"', repeat(choice(/[^"]/, /"[^#]/)), '"#'),
-      seq('b#"', repeat(choice(/[^"]/, /"[^#]/)), '"#'),
+      rawStringRule("", 4, true),
+      rawStringRule("", 3, true),
+      rawStringRule("", 2, true),
+      rawStringRule("", 1, true),
+      rawStringRule("b", 4, true),
+      rawStringRule("b", 3, true),
+      rawStringRule("b", 2, true),
+      rawStringRule("b", 1, true),
+      rawStringRule("", 4, false),
+      rawStringRule("", 3, false),
+      rawStringRule("", 2, false),
+      rawStringRule("", 1, false),
+      rawStringRule("b", 4, false),
+      rawStringRule("b", 3, false),
+      rawStringRule("b", 2, false),
+      rawStringRule("b", 1, false),
     )),
 
     byte_string_literal: _ => token(seq(
@@ -958,6 +998,34 @@ module.exports = grammar({
  */
 function sep1(rule, separator) {
   return seq(rule, repeat(seq(separator, rule)));
+}
+
+/**
+ * @param {string} prefix
+ * @param {number} hashes
+ * @param {boolean} multiline
+ */
+function rawStringRule(prefix, hashes, multiline) {
+  const h = "#".repeat(hashes);
+  if (!multiline) {
+    const open = `${prefix}${h}"`;
+    if (hashes === 1) {
+      return new RegExp(`${open}([^"]|"+[^"#])*"+#`);
+    }
+    const less = Array.from({ length: hashes - 1 }, (_, i) => "#".repeat(i + 1)).join("|");
+    return new RegExp(`${open}([^"]|"+((${less})"+)*((${less})?[^"#]))*"+((${less})"+)*${h}`);
+  }
+  const open = `${prefix}${h}"""`;
+  const mid = [
+    /[^"]/,
+    /"[^"]/,
+    /""[^"]/,
+    /"""[^#]/,
+  ];
+  for (let i = 1; i < hashes; i++) {
+    mid.push(new RegExp(`"""${"#".repeat(i)}[^#]`));
+  }
+  return seq(open, repeat(choice(...mid)), `"""${h}`);
 }
 
 /**
