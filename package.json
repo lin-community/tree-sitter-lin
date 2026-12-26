@@ -1,6 +1,6 @@
 {
   "name": "tree-sitter-lin",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Tree-sitter grammar for the Lin programming language",
   "keywords": [
     "incremental",

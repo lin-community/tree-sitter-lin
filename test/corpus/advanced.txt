@@ -117,3 +117,230 @@ pub fun Log(fmt: String, args: ...String)
         (identifier)
         (type_identifier
           (identifier))))))
+
+==================
+Lin 0.21 Syntax: 128-bit/F16, C VarArgs, Spread, Recover, Multi-Hash Raw Strings & Asm
+==================
+
+@Extern("snprintf")
+unsafe fun c_snprintf_var(buf: *CChar, sz: CSize, fmt: *CChar, ...) -> CInt
+
+pub fun Demo021(a: I64, args: List[String], items: List[I64]) -> I64 {
+	let big = 170141183460469231731687303715884105727i128
+	let ubig = 0x10u128
+	let half = 1.5f16
+	let halfInt = 2f16
+	Log("hi", ...args)
+	let r1 = recover a + 1
+	let r2 = recover { a + 2 }
+	let raw1 = #"no "escape""#
+	let raw2 = ##"a "#" b"##
+	let raw3 = ###"x "##" y"###
+	let mraw = ##"""
+		#"nested"# and #"""inner"""#
+		"""##
+	match items {
+		[first, ...rest] => first
+		_ => 0
+	}
+	match .(1, 2, 3) {
+		.(x, ...) => x
+	}
+	match Point{ x: 1; y: 2 } {
+		Point{ x, ... } => x
+	}
+	var outVal: I64 = 0
+	unsafe {
+		asm(a, out outVal, "memory", .Pure) {
+			mov ${outVal}, ${a}
+		}
+	}
+	for _ in items {
+		break
+	}
+	let empty = []
+	[]
+	r1 + r2 + outVal
+}
+
+---
+
+(source_file
+  (function_declaration
+    (attribute_list
+      (attribute
+        (attribute_path
+          (identifier))
+        (attribute_arguments
+          (string_literal
+            (string_content)))))
+    (identifier)
+    (parameter_list
+      (parameter
+        (identifier)
+        (pointer_type
+          (type_identifier
+            (identifier))))
+      (parameter
+        (identifier)
+        (type_identifier
+          (identifier)))
+      (parameter
+        (identifier)
+        (pointer_type
+          (type_identifier
+            (identifier))))
+      (variadic_parameter))
+    (type_identifier
+      (identifier)))
+  (function_declaration
+    (visibility)
+    (identifier)
+    (parameter_list
+      (parameter
+        (identifier)
+        (type_identifier
+          (identifier)))
+      (parameter
+        (identifier)
+        (generic_type
+          (type_identifier
+            (identifier))
+          (type_arguments
+            (type_identifier
+              (identifier)))))
+      (parameter
+        (identifier)
+        (generic_type
+          (type_identifier
+            (identifier))
+          (type_arguments
+            (type_identifier
+              (identifier))))))
+    (type_identifier
+      (identifier))
+    (block
+      (let_statement
+        (identifier)
+        (integer_literal))
+      (let_statement
+        (identifier)
+        (integer_literal))
+      (let_statement
+        (identifier)
+        (float_literal))
+      (let_statement
+        (identifier)
+        (float_literal))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (string_literal
+            (string_content))
+          (identifier)))
+      (let_statement
+        (identifier)
+        (binary_expression
+          (recover_expression
+            (identifier))
+          (integer_literal)))
+      (let_statement
+        (identifier)
+        (recover_expression
+          (block
+            (expression_statement
+              (binary_expression
+                (identifier)
+                (integer_literal))))))
+      (let_statement
+        (identifier)
+        (raw_string_literal))
+      (let_statement
+        (identifier)
+        (raw_string_literal))
+      (let_statement
+        (identifier)
+        (raw_string_literal))
+      (let_statement
+        (identifier)
+        (raw_string_literal))
+      (expression_statement
+        (match_expression
+          (identifier)
+          (match_arm
+            (list_pattern
+              (identifier)
+              (identifier))
+            (identifier))
+          (match_arm
+            (integer_literal))))
+      (expression_statement
+        (match_expression
+          (tuple_expression
+            (integer_literal)
+            (integer_literal)
+            (integer_literal))
+          (match_arm
+            (tuple_pattern
+              (identifier))
+            (identifier))))
+      (expression_statement
+        (match_expression
+          (struct_literal
+            (type_identifier
+              (identifier))
+            (field_initializer
+              (identifier)
+              (integer_literal))
+            (field_initializer
+              (identifier)
+              (integer_literal)))
+          (match_arm
+            (struct_pattern
+              (type_identifier
+                (identifier))
+              (field_pattern
+                (identifier))
+              (field_pattern))
+            (identifier))))
+      (var_statement
+        (identifier)
+        (type_identifier
+          (identifier))
+        (integer_literal))
+      (expression_statement
+        (unsafe_expression
+          (block
+            (expression_statement
+              (asm_expression
+                (asm_argument
+                  (identifier))
+                (asm_argument
+                  (identifier))
+                (asm_argument
+                  (string_literal
+                    (string_content)))
+                (asm_argument
+                  (enum_shorthand
+                    (identifier)))
+                (asm_block
+                  (asm_placeholder
+                    (identifier))
+                  (asm_placeholder
+                    (identifier))))))))
+      (expression_statement
+        (for_expression
+          (identifier)
+          (block
+            (break_statement))))
+      (let_statement
+        (identifier)
+        (list_literal))
+      (expression_statement
+        (list_literal))
+      (expression_statement
+        (binary_expression
+          (binary_expression
+            (identifier)
+            (identifier))
+          (identifier))))))
