@@ -1,0 +1,91 @@
+==================
+Comment-like Tokens Inside Strings
+==================
+
+// real line comment
+/* real block comment */
+fun Demo(name: String) -> String {
+	let a = "// hi"
+	let b = "/* hi */"
+	let c = "/// doc"
+	let d = "https://example.com /* x */ // y"
+	let e = "${name} // tail"
+	let f = b"// bytes"
+	let g = "\n// still content"
+	let h = """
+// inside multiline
+/* inside multiline */
+"""
+	"done" // trailing comment
+}
+
+---
+
+(source_file
+  (line_comment)
+  (block_comment)
+  (function_declaration
+    (identifier)
+    (parameter_list
+      (parameter
+        (identifier)
+        (type_identifier
+          (identifier))))
+    (type_identifier
+      (identifier))
+    (block
+      (let_statement
+        (identifier)
+        (string_literal
+          (string_content)))
+      (let_statement
+        (identifier)
+        (string_literal
+          (string_content)))
+      (let_statement
+        (identifier)
+        (string_literal
+          (string_content)))
+      (let_statement
+        (identifier)
+        (string_literal
+          (string_content)))
+      (let_statement
+        (identifier)
+        (string_literal
+          (string_interpolation
+            (identifier))
+          (string_content)))
+      (let_statement
+        (identifier)
+        (byte_string_literal))
+      (let_statement
+        (identifier)
+        (string_literal
+          (escape_sequence)
+          (string_content)))
+      (let_statement
+        (identifier)
+        (multiline_string_literal))
+      (expression_statement
+        (string_literal
+          (string_content)))
+      (line_comment))))
+
+==================
+Comment Tokens Remain Recognized Outside Strings
+==================
+
+// line comment
+/* block comment */
+let x = 1 // trailing
+
+---
+
+(source_file
+  (line_comment)
+  (block_comment)
+  (global_var_declaration
+    (identifier)
+    (integer_literal))
+  (line_comment))
