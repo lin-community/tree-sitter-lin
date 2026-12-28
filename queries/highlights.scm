@@ -109,11 +109,24 @@
 (parameter
   name: (identifier) @variable.parameter)
 
+(lambda_parameter
+  name: (identifier) @variable.parameter)
+
+(arrow_lambda_expression
+  parameter: (identifier) @variable.parameter)
+
 ; Calls & field access
 (call_expression
   function: (identifier) @function.call)
 
 (call_expression
+  function: (field_expression
+    field: (identifier) @function.method.call))
+
+(trailing_call_expression
+  function: (identifier) @function.call)
+
+(trailing_call_expression
   function: (field_expression
     field: (identifier) @function.method.call))
 

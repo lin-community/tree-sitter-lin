@@ -438,3 +438,123 @@ fun Poll() {
                   (identifier)))))
           (select_arm
             (block)))))))
+
+================================================================================
+Lin 0.22.0 Syntax: Generic Trailing Lambdas, Arrow Lambdas, Backtick Identifiers, @audit & Multiline Leading-Dot Chains
+================================================================================
+
+@audit.NoAlloc
+pub fun `match`(`type`: I64, nums: List[I64]) -> I64 {
+  let sq = nums.Map(x => x * x)
+  let z = Foo(1, => 42)
+  Println(pool.With[I64] { st => st + `type` })
+  Println(nums.Seq()
+    .Filter { x => x > 0 }
+    .Map[I64] { x => x * x }
+    .Take(3))
+  sq.Len() + z
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (attribute_list
+      (attribute
+        (attribute_path
+          (identifier)
+          (identifier))))
+    (visibility)
+    (identifier)
+    (parameter_list
+      (parameter
+        (identifier)
+        (type_identifier
+          (identifier)))
+      (parameter
+        (identifier)
+        (generic_type
+          (type_identifier
+            (identifier))
+          (type_arguments
+            (type_identifier
+              (identifier))))))
+    (type_identifier
+      (identifier))
+    (block
+      (let_statement
+        (identifier)
+        (call_expression
+          (field_expression
+            (identifier)
+            (identifier))
+          (arrow_lambda_expression
+            (identifier)
+            (binary_expression
+              (identifier)
+              (identifier)))))
+      (let_statement
+        (identifier)
+        (call_expression
+          (identifier)
+          (integer_literal)
+          (arrow_lambda_expression
+            (integer_literal))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (trailing_call_expression
+            (field_expression
+              (identifier)
+              (identifier))
+            (type_arguments
+              (type_identifier
+                (identifier)))
+            (lambda_expression
+              (lambda_parameter
+                (identifier))
+              (expression_statement
+                (binary_expression
+                  (identifier)
+                  (identifier)))))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (call_expression
+            (field_expression
+              (trailing_call_expression
+                (field_expression
+                  (trailing_call_expression
+                    (field_expression
+                      (call_expression
+                        (field_expression
+                          (identifier)
+                          (identifier)))
+                      (identifier))
+                    (lambda_expression
+                      (lambda_parameter
+                        (identifier))
+                      (expression_statement
+                        (binary_expression
+                          (identifier)
+                          (integer_literal)))))
+                  (identifier))
+                (type_arguments
+                  (type_identifier
+                    (identifier)))
+                (lambda_expression
+                  (lambda_parameter
+                    (identifier))
+                  (expression_statement
+                    (binary_expression
+                      (identifier)
+                      (identifier)))))
+              (identifier))
+            (integer_literal))))
+      (expression_statement
+        (binary_expression
+          (call_expression
+            (field_expression
+              (identifier)
+              (identifier)))
+          (identifier))))))

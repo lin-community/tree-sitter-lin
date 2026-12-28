@@ -494,6 +494,16 @@
           }
         ]
       },
+      "parameter": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
       "return_type": {
         "multiple": false,
         "required": false,
@@ -11522,11 +11532,15 @@
       }
     },
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
           "type": "lambda_expression",
+          "named": true
+        },
+        {
+          "type": "type_arguments",
           "named": true
         }
       ]
@@ -13216,6 +13230,10 @@
   },
   {
     "type": ".",
+    "named": false
+  },
+  {
+    "type": ".(",
     "named": false
   },
   {

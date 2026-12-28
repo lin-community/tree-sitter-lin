@@ -21,6 +21,13 @@ jobs:
       - name: Check generated parser is up to date
         run: git diff --exit-code -- src/grammar.json src/node-types.json src/parser.c
       - run: npx tree-sitter test
+      - name: Generate and test lins grammar
+        working-directory: grammars/lins
+        run: |
+          ../../node_modules/.bin/tree-sitter generate
+          ../../node_modules/.bin/tree-sitter test
+      - name: Check generated lins parser is up to date
+        run: git diff --exit-code -- grammars/lins/src/grammar.json grammars/lins/src/node-types.json grammars/lins/src/parser.c
       - name: Check out upstream Lin compiler/std sources
         uses: actions/checkout@v4
         with:

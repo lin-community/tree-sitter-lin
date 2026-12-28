@@ -2,23 +2,25 @@
 // @ts-check
 
 const PREC = {
-  ASSIGN: 1,
-  OR: 2,
-  AND: 3,
-  COALESCE: 4,
-  RANGE: 5,
-  EQUALITY: 6,
-  COMPARE: 7,
-  BITOR: 8,
-  BITXOR: 9,
-  BITAND: 10,
-  SHIFT: 11,
-  ADD: 12,
-  MUL: 13,
-  CAST: 14,
-  UNARY: 15,
-  POSTFIX: 16,
-  CALL: 17,
+  MULTILINE_FIELD: 1,
+  RETURN: 2,
+  ASSIGN: 3,
+  OR: 4,
+  AND: 5,
+  COALESCE: 6,
+  RANGE: 7,
+  EQUALITY: 8,
+  COMPARE: 9,
+  BITOR: 10,
+  BITXOR: 11,
+  BITAND: 12,
+  SHIFT: 13,
+  ADD: 14,
+  MUL: 15,
+  CAST: 16,
+  UNARY: 17,
+  POSTFIX: 18,
+  CALL: 19,
 };
 
 module.exports = grammar({
@@ -464,8 +466,8 @@ module.exports = grammar({
     ),
 
     return_statement: $ => choice(
-      prec.dynamic(-1, seq("return", $._expression)),
-      "return",
+      prec(PREC.RETURN, prec.dynamic(-1, seq("return", $._expression))),
+      prec(PREC.RETURN, "return"),
     ),
 
     break_statement: $ => prec.right(seq(
@@ -537,7 +539,7 @@ module.exports = grammar({
     ),
 
     self: _ => "self",
-    unit_literal: _ => choice(seq("(", ")"), seq(".", "(", ")")),
+    unit_literal: _ => choice(seq("(", ")"), seq(".(", ")")),
 
     enum_shorthand: $ => prec.right(PREC.POSTFIX, seq(
       ".",
@@ -548,8 +550,7 @@ module.exports = grammar({
     parenthesized_expression: $ => seq("(", $._expression, ")"),
 
     tuple_expression: $ => seq(
-      optional("."),
-      "(",
+      choice(".(", "("),
       $._expression,
       ",",
       optional(sepTrailing($._expression, ",")),
@@ -717,16 +718,28 @@ module.exports = grammar({
 
     trailing_call_expression: $ => prec.dynamic(-1, seq(
       field("function", choice($.identifier, $.field_expression)),
+      optional($.type_arguments),
       $.lambda_expression,
     )),
 
-    arrow_lambda_expression: $ => prec.right(1, seq(
-      "(",
-      optional(sepTrailing($.lambda_parameter, ",")),
-      ")",
-      optional(seq("->", field("return_type", $._type))),
-      "=>",
-      field("body", $._expression),
+    arrow_lambda_expression: $ => prec.right(1, choice(
+      seq(
+        "(",
+        optional(sepTrailing($.lambda_parameter, ",")),
+        ")",
+        optional(seq("->", field("return_type", $._type))),
+        "=>",
+        field("body", $._expression),
+      ),
+      seq(
+        field("parameter", $.identifier),
+        "=>",
+        field("body", $._expression),
+      ),
+      seq(
+        "=>",
+        field("body", $._expression),
+      ),
     )),
 
     trailing_lambda: $ => $.lambda_expression,
@@ -800,11 +813,18 @@ module.exports = grammar({
       "]",
     )),
 
-    field_expression: $ => prec.left(PREC.POSTFIX, seq(
-      field("object", $._expression),
-      choice(token.immediate("."), token.immediate("?.")),
-      field("field", choice($.identifier, $.integer_literal)),
-    )),
+    field_expression: $ => choice(
+      prec.left(PREC.POSTFIX, seq(
+        field("object", $._expression),
+        choice(token.immediate("."), token.immediate("?.")),
+        field("field", choice($.identifier, $.integer_literal)),
+      )),
+      prec.left(PREC.MULTILINE_FIELD, seq(
+        field("object", $._expression),
+        choice(".", "?."),
+        field("field", choice($.identifier, $.integer_literal)),
+      )),
+    ),
 
     // -------------------------------------------------------------------------
     // Patterns
@@ -877,8 +897,7 @@ module.exports = grammar({
     ),
 
     tuple_pattern: $ => seq(
-      optional("."),
-      "(",
+      choice(".(", "("),
       optional(sepTrailing(choice("...", $._pattern), ",")),
       ")",
     ),
@@ -987,7 +1006,10 @@ module.exports = grammar({
       '"',
     )),
 
-    identifier: _ => /[\p{XID_Start}_][\p{XID_Continue}]*/u,
+    identifier: _ => token(choice(
+      /[\p{XID_Start}_][\p{XID_Continue}]*/u,
+      /`[\p{XID_Start}_][\p{XID_Continue}]*`/u,
+    )),
     type_identifier: $ => $.identifier,
   },
 });
